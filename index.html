@@ -43,7 +43,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 <header><div><img class="logo" src="icon-192.png" alt=""><h1>Central Adventista</h1><p>Bíblia, hinários, lições e estudos em um só lugar.</p>
 <button id="install" hidden>Instalar no aparelho</button></div><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V45Q70 10 150 40T290 32Q350 18 400 38V70Z"/></svg></header>
 <main><div id="list"></div>
-<h2>Meditações</h2><div class="shelf"><a class="book" style="--c:#2f6f8f" href="https://mais.cpb.com.br/meditacoes-diarias/" target="_blank" rel="noopener"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 15a9 9 0 1 0 .1 0M24 4v5M24 39v5M4 24h5M39 24h5M10 10l4 4M38 10l-4 4M10 38l4-4M38 38l-4-4"/></svg></i><div><b>Meditação Diária</b><br><span>No site da CPB (precisa de internet)</span><small></small></div></a><a class="book" style="--c:#b0501f" href="por-do-sol.html"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 32a12 12 0 0 1 24 0M4 32h40M10 39h28M24 8v7M9 17l5 5M39 17l-5 5"/></svg></i><div><b>Pôr do Sol</b><br><span>Meditação de sexta-feira</span><small></small></div></a></div>
+<h2>Meditações</h2><div class="shelf"><a class="book" style="--c:#2f6f8f" href="https://mais.cpb.com.br/meditacoes-diarias/" target="_blank" rel="noopener"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 15a9 9 0 1 0 .1 0M24 4v5M24 39v5M4 24h5M39 24h5M10 10l4 4M38 10l-4 4M10 38l4-4M38 38l-4-4"/></svg></i><div><b>Meditação Diária</b><br><span>No site da CPB (precisa de internet)</span><small></small></div></a><a class="book" style="--c:#b0501f" id="sunset" href="https://f000.backblazeb2.com/file/deptos/mordomia/por-do-sol/2027/PT%20-%20Meditacao_Por_do_Sol_2027%20-%20web.pdf" target="_blank" rel="noopener"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 32a12 12 0 0 1 24 0M4 32h40M10 39h28M24 8v7M9 17l5 5M39 17l-5 5"/></svg></i><div><b>Pôr do Sol</b><br><span>Meditação de sexta-feira</span><small></small></div></a></div>
 <footer><p id="net"></p><p>Para usar sem internet, abra cada aplicativo uma vez conectado e baixe os conteúdos que ele oferecer.</p></footer></main>
 </div>
 <div id="view" hidden><nav><a href="#">Início</a><strong id="name"></strong><a id="out" target="_blank" rel="noopener">Abrir separado</a></nav></div>
@@ -97,4 +97,7 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();prompt_=e;$("insta
 $("install").onclick=()=>{prompt_.prompt();$("install").hidden=true};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 net();route();
+</script><script>
+{const d=new Date(),days=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5;
+document.getElementById("sunset").href+="#page="+(6+Math.min(52,Math.max(0,Math.ceil((days-1)/7))));}
 </script></body></html>
