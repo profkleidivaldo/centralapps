@@ -1,4 +1,4 @@
-const CACHE="central-v4";
+const CACHE="central-v5";
 const FILES=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png","por-do-sol.html","pdf.min.js","pdf.worker.min.js"].map(f=>new URL(f,self.location).href);
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 // Apaga só versões antigas da própria central, nunca os dados dos outros aplicativos

@@ -8,11 +8,11 @@ a,button,label{display:inline-block;margin:4px;padding:10px 16px;border-radius:9
 input{position:absolute;opacity:0;width:1px}label:focus-within{outline:3px solid #f2c14e}canvas{width:100%;margin-top:12px;border-radius:8px}button:disabled{opacity:.4}
 </style></head><body><main><a href="./">Voltar à central</a>
 <h1>Meditação do Pôr do Sol 2027</h1><p id="when"></p>
-<a id="site" target="_blank" rel="noopener">Abrir o PDF oficial da CPB</a>
+<a id="site" target="_blank" rel="noopener">Abrir o PDF em outra aba</a>
 <label>Escolher o PDF baixado<input id="file" type="file" accept="application/pdf"></label>
-<p id="msg">Para ler sem internet, baixe o PDF oficial e escolha o arquivo aqui. Ele fica guardado só neste aparelho.</p>
+<p id="msg">Carregando a meditação…</p>
 <div id="ctl" hidden><button id="prev">Anterior</button><button id="now">Desta semana</button><button id="next">Próxima</button></div>
-<canvas id="page"></canvas></main>
+<canvas id="page"></canvas><iframe id="alt" hidden title="Meditação do Pôr do Sol" style="width:100%;height:80vh;border:0"></iframe></main>
 <script src="pdf.min.js"></script>
 <script>
 const $=i=>document.getElementById(i);
@@ -22,7 +22,8 @@ const d=new Date(),days=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date
 const week=Math.min(52,Math.max(0,Math.ceil((days-1)/7)));
 const date=w=>new Date(Date.UTC(2027,0,1+7*w)).toLocaleDateString("pt-BR",{timeZone:"UTC",day:"numeric",month:"long"});
 let pdf,n=6+week,busy=false;
-$("site").href="https://mais.cpb.com.br/wp-content/uploads/2026/12/Por-do-sol.pdf#page="+n;
+const URL_PDF="https://f000.backblazeb2.com/file/deptos/mordomia/por-do-sol/2027/PT%20-%20Meditacao_Por_do_Sol_2027%20-%20web.pdf";
+$("site").href=URL_PDF+"#page="+n;
 $("when").textContent="Leitura de sexta-feira, "+date(week)+" (página "+n+" do PDF)";
 const db=new Promise((ok,no)=>{const r=indexedDB.open("central-pordosol",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=no});
 const store=async(mode,fn)=>{const s=(await db).transaction("f",mode).objectStore("f");return new Promise((ok,no)=>{const r=fn(s);r.onsuccess=()=>ok(r.result);r.onerror=no})};
@@ -41,5 +42,21 @@ $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{await open(f)}catch{$("msg").textContent="Não foi possível abrir este arquivo. Escolha o PDF da meditação.";return}
  try{await store("readwrite",s=>s.put(f,"pdf"))}catch{$("msg").textContent="Aberto, mas o aparelho não permitiu guardar o arquivo."}};
 $("prev").onclick=()=>{if(!busy){n--;draw()}};$("next").onclick=()=>{if(!busy){n++;draw()}};$("now").onclick=()=>{if(!busy){n=Math.min(6+week,pdf.numPages);draw()}};
-store("readonly",s=>s.get("pdf")).then(f=>f&&open(f)).catch(()=>{});
+// Usa a cópia guardada; se não houver, baixa do endereço oficial
+async function start(){
+ try{const f=await store("readonly",s=>s.get("pdf"));if(f){await open(f);return}}catch{}
+ try{
+  const r=await fetch(URL_PDF);if(!r.ok)throw 0;
+  const blob=await r.blob();await open(blob);
+  try{await store("readwrite",s=>s.put(blob,"pdf"));$("msg").textContent="Guardado neste aparelho. Já pode ler sem internet."}
+  catch{$("msg").textContent="Aberto, mas sem espaço para guardar no aparelho."}
+ }catch{
+  if(!navigator.onLine){$("msg").textContent="Sem internet. Conecte uma vez para carregar a meditação.";return}
+  // O servidor não permitiu a leitura direta: mostra pelo visualizador do Google
+  $("alt").src="https://docs.google.com/gview?embedded=1&url="+encodeURIComponent(URL_PDF);$("alt").hidden=false;
+  $("msg").textContent="Role até a página "+n+". Para ler sem internet, baixe o PDF e toque em Escolher o PDF baixado.";
+ }
+}
+$("file").addEventListener("change",()=>{$("alt").hidden=true});
+start();
 </script></body></html>
