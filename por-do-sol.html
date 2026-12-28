@@ -1,0 +1,45 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meditação do Pôr do Sol</title>
+<style>
+:root{--bg:#fdf6ee;--tx:#2a1a12;color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#170f0d;--tx:#f6e9df;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:760px;margin:auto;padding:16px}h1{font:700 1.5rem Georgia,serif;margin:4px 0}
+a,button,label{display:inline-block;margin:4px;padding:10px 16px;border-radius:99px;border:0;background:#9a3f16;color:#fff;font:600 .95rem system-ui;text-decoration:none;cursor:pointer}
+input{position:absolute;opacity:0;width:1px}label:focus-within{outline:3px solid #f2c14e}canvas{width:100%;margin-top:12px;border-radius:8px}button:disabled{opacity:.4}
+</style></head><body><main><a href="./">Voltar à central</a>
+<h1>Meditação do Pôr do Sol 2027</h1><p id="when"></p>
+<a id="site" target="_blank" rel="noopener">Abrir o PDF oficial da CPB</a>
+<label>Escolher o PDF baixado<input id="file" type="file" accept="application/pdf"></label>
+<p id="msg">Para ler sem internet, baixe o PDF oficial e escolha o arquivo aqui. Ele fica guardado só neste aparelho.</p>
+<div id="ctl" hidden><button id="prev">Anterior</button><button id="now">Desta semana</button><button id="next">Próxima</button></div>
+<canvas id="page"></canvas></main>
+<script src="pdf.min.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";
+const d=new Date(),days=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/864e5;
+// Uma meditação por sexta-feira, a partir da página 6; no sábado continua a da véspera
+const week=Math.min(52,Math.max(0,Math.ceil((days-1)/7)));
+const date=w=>new Date(Date.UTC(2027,0,1+7*w)).toLocaleDateString("pt-BR",{timeZone:"UTC",day:"numeric",month:"long"});
+let pdf,n=6+week,busy=false;
+$("site").href="https://mais.cpb.com.br/wp-content/uploads/2026/12/Por-do-sol.pdf#page="+n;
+$("when").textContent="Leitura de sexta-feira, "+date(week)+" (página "+n+" do PDF)";
+const db=new Promise((ok,no)=>{const r=indexedDB.open("central-pordosol",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=no});
+const store=async(mode,fn)=>{const s=(await db).transaction("f",mode).objectStore("f");return new Promise((ok,no)=>{const r=fn(s);r.onsuccess=()=>ok(r.result);r.onerror=no})};
+async function draw(){
+ if(busy)return;busy=true;
+ const p=await pdf.getPage(n),c=$("page"),base=p.getViewport({scale:1});
+ const v=p.getViewport({scale:Math.min(2000,c.clientWidth*devicePixelRatio)/base.width});
+ c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+ $("prev").disabled=n<=1;$("next").disabled=n>=pdf.numPages;busy=false;
+}
+async function open(blob){
+ pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
+ n=Math.min(6+week,pdf.numPages);$("ctl").hidden=false;$("msg").textContent="PDF guardado neste aparelho.";await draw();
+}
+$("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{await open(f)}catch{$("msg").textContent="Não foi possível abrir este arquivo. Escolha o PDF da meditação.";return}
+ try{await store("readwrite",s=>s.put(f,"pdf"))}catch{$("msg").textContent="Aberto, mas o aparelho não permitiu guardar o arquivo."}};
+$("prev").onclick=()=>{if(!busy){n--;draw()}};$("next").onclick=()=>{if(!busy){n++;draw()}};$("now").onclick=()=>{if(!busy){n=Math.min(6+week,pdf.numPages);draw()}};
+store("readonly",s=>s.get("pdf")).then(f=>f&&open(f)).catch(()=>{});
+</script></body></html>
