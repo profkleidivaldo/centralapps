@@ -40,7 +40,7 @@ iframe{flex:1;width:100%;border:0;background:#fff}
 .logo{width:84px;height:84px;border-radius:22px;margin-bottom:14px;display:block}
 </style></head><body>
 <div id="home">
-<header><div><img class="logo" src="icon-192.png" alt=""><h1>Comunhão Diária</h1><p>Bíblia, hinários, lições e estudos em um só lugar.</p>
+<header><div><img class="logo" src="icon-192.png" alt=""><h1>Central Adventista</h1><p>Bíblia, hinários, lições e estudos em um só lugar.</p>
 <button id="install" hidden>Instalar no aparelho</button></div><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V45Q70 10 150 40T290 32Q350 18 400 38V70Z"/></svg></header>
 <main><div id="list"></div>
 <h2>Meditações</h2><div class="shelf"><a class="book" style="--c:#2f6f8f" href="https://mais.cpb.com.br/meditacoes-diarias/" target="_blank" rel="noopener"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 15a9 9 0 1 0 .1 0M24 4v5M24 39v5M4 24h5M39 24h5M10 10l4 4M38 10l-4 4M10 38l4-4M38 38l-4-4"/></svg></i><div><b>Meditação Diária</b><br><span>No site da CPB (precisa de internet)</span><small></small></div></a><a class="book" style="--c:#b0501f" id="sunset" href="https://f000.backblazeb2.com/file/deptos/mordomia/por-do-sol/2027/PT%20-%20Meditacao_Por_do_Sol_2027%20-%20web.pdf" target="_blank" rel="noopener"><i class="icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M12 32a12 12 0 0 1 24 0M4 32h40M10 39h28M24 8v7M9 17l5 5M39 17l-5 5"/></svg></i><div><b>Pôr do Sol</b><br><span>Meditação de sexta-feira</span><small></small></div></a></div>
@@ -53,6 +53,7 @@ const BASE="https://profkleidivaldo.github.io/";
 const GROUPS={
 "Bíblia e estudos":[
 ["biblia-app2","Bíblia Sagrada","Leitura, destaques e mapas","📖","#333a40"],
+["biblias","Bíblias","Várias versões para comparar","📚","#5b3b8c"],
 ["daniel","Profecias de Daniel","16 lições do Bíblia Fácil","🦁","#7a2e35"]],
 "Hinários":[
 ["hinario-2","Hinário Adventista","Hinário do 7º Dia","🎵","#1e3a5f"],
@@ -65,7 +66,7 @@ const GROUPS={
 ["bibliaparacriancas","Bíblia Ilustrada","Histórias para crianças","🌈","#2f7a46"]],
 "Liderança":[
 ["painelancionato","Painel do Ancião","Acesso restrito com senha","🔑","#4a4033"]]};
-const ICONS={"biblia-app2": "M12 40V10a4 4 0 0 1 4-4h22v30H16a4 4 0 0 0 0 8h22v-8M25 12v16M19 18h12", "daniel": "M24 14a11 11 0 1 0 .1 0M24 4v5M24 41v4M6 25h4M38 25h4M11 12l3 3M37 12l-3 3M19 23h.1M29 23h.1M21 29l3 2 3-2M24 31v3", "hinario-2": "M19 35V11l20-4v24M19 18l20-4M14 30a5 5 0 1 0 .1 0M34 26a5 5 0 1 0 .1 0", "novohinadv": "M17 36V9c3 7 12 6 12 15M12 31a5 5 0 1 0 .1 0M36 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z", "licaoapp2": "M24 13C19 9 12 9 7 11v26c5-2 12-2 17 2 5-4 12-4 17-2V11c-5-2-12-2-17 2zm0 0v26", "licaojovensapp": "M26 5c2 10 13 13 13 24a15 15 0 0 1-30 0c0-6 3-10 7-13 0 5 2 8 5 8-2-7 1-14 5-19z", "li-oinfapp": "M24 6a18 18 0 1 0 .1 0M17 20h.1M31 20h.1M15 29c5 8 13 8 18 0", "bibliaparacriancas": "M6 36a18 18 0 0 1 36 0M13 36a11 11 0 0 1 22 0M20 36a4 4 0 0 1 8 0", "painelancionato": "M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11zM17 24l5 5 10-11"};
+const ICONS={"biblia-app2": "M12 40V10a4 4 0 0 1 4-4h22v30H16a4 4 0 0 0 0 8h22v-8M25 12v16M19 18h12", "biblias": "M9 9h8v31H9zM20 9h8v31h-8zM31 11l8-2 7 30-8 2zM9 15h8M20 15h8", "daniel": "M24 14a11 11 0 1 0 .1 0M24 4v5M24 41v4M6 25h4M38 25h4M11 12l3 3M37 12l-3 3M19 23h.1M29 23h.1M21 29l3 2 3-2M24 31v3", "hinario-2": "M19 35V11l20-4v24M19 18l20-4M14 30a5 5 0 1 0 .1 0M34 26a5 5 0 1 0 .1 0", "novohinadv": "M17 36V9c3 7 12 6 12 15M12 31a5 5 0 1 0 .1 0M36 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z", "licaoapp2": "M24 13C19 9 12 9 7 11v26c5-2 12-2 17 2 5-4 12-4 17-2V11c-5-2-12-2-17 2zm0 0v26", "licaojovensapp": "M26 5c2 10 13 13 13 24a15 15 0 0 1-30 0c0-6 3-10 7-13 0 5 2 8 5 8-2-7 1-14 5-19z", "li-oinfapp": "M24 6a18 18 0 1 0 .1 0M17 20h.1M31 20h.1M15 29c5 8 13 8 18 0", "bibliaparacriancas": "M6 36a18 18 0 0 1 36 0M13 36a11 11 0 0 1 22 0M20 36a4 4 0 0 1 8 0", "painelancionato": "M24 5l16 6v12c0 10-7 17-16 20C15 40 8 33 8 23V11zM17 24l5 5 10-11"};
 const $=id=>document.getElementById(id),apps={};
 for(const [g,items] of Object.entries(GROUPS)){
  $("list").insertAdjacentHTML("beforeend",`<h2>${g}</h2><div class="shelf">${items.map(([id,n,d,s,c])=>{apps[id]=n;
